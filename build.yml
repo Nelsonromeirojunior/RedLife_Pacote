@@ -1,0 +1,22 @@
+name: Compilar RedLifeScout
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - name: Baixar MelonLoader 0.7.3 (oficial)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/LavaGang/MelonLoader/releases/download/v0.7.3/MelonLoader.x64.zip" -OutFile ml.zip
+          Expand-Archive ml.zip -DestinationPath libs
+      - name: Compilar
+        shell: pwsh
+        run: dotnet build RedLifeScout/RedLifeScout.csproj -c Release "-p:GameDir=${{ github.workspace }}/libs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RedLifeScout-dll
+          path: RedLifeScout/bin/Release/net6.0/RedLifeScout.dll
